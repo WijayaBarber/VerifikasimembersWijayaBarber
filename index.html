@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <title>Verifikasi ID Member</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: linear-gradient(135deg, #4facfe, #00f2fe);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .box {
+      background: #fff;
+      width: 100%;
+      max-width: 360px;
+      padding: 25px;
+      border-radius: 12px;
+      text-align: center;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.15);
+      animation: fadeIn 0.6s ease;
+    }
+    h3 {margin-bottom: 20px;}
+    input {
+      width: 100%;
+      padding: 12px;
+      border-radius: 8px;
+      border: 1px solid #ccc;
+      font-size: 15px;
+    }
+    button {
+      width: 100%;
+      margin-top: 15px;
+      padding: 12px;
+      border: none;
+      border-radius: 8px;
+      background: #4facfe;
+      color: #fff;
+      font-size: 16px;
+      cursor: pointer;
+    }
+    button:disabled {opacity: 0.7; cursor: not-allowed;}
+    .result {margin-top: 15px; font-weight: bold;}
+
+    /* Loading Spinner */
+    .spinner {
+      display: none;
+      margin: 15px auto;
+      width: 30px;
+      height: 30px;
+      border: 4px solid #ddd;
+      border-top: 4px solid #4facfe;
+      border-radius: 50%;
+      animation: spin 1s linear infinite;
+    }
+
+    @keyframes spin {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+    @keyframes fadeIn {
+      from {opacity: 0; transform: translateY(10px);} 
+      to {opacity: 1; transform: translateY(0);} 
+    }
+  </style>
+</head>
+<body>
+
+<div class="box">
+  <h3>Verifikasi Member 1 Tahun Wijaya Barber</h3>
+  <input type="text" id="memberId" placeholder="Masukkan ID Member">
+  <button id="btn" onclick="cekID()">Verifikasi</button>
+  <div class="spinner" id="loading"></div>
+  <div class="result" id="hasil"></div>
+</div>
+
+<script>
+  // GANTI dengan URL Web App Google Sheets
+  const SHEET_URL = "https://script.google.com/macros/s/AKfycbwgd5ub6pYHpjwZZ_NNAWeMMvFIwfsVugD781Ry6pHBCfm9aJiVMOwdQSG3bRLdMbDp/exec";
+
+  function cekID() {
+    const id = document.getElementById("memberId").value;
+    const hasil = document.getElementById("hasil");
+    const loading = document.getElementById("loading");
+    const btn = document.getElementById("btn");
+
+    if (!id) {
+      hasil.innerHTML = "❌ ID tidak boleh kosong";
+      return;
+    }
+
+    hasil.innerHTML = "";
+    loading.style.display = "block";
+    btn.disabled = true;
+
+    fetch(`${SHEET_URL}?id=${id}`)
+      .then(res => res.text())
+      .then(data => {
+        loading.style.display = "none";
+        btn.disabled = false;
+
+        if (data === "VALID") {
+          hasil.innerHTML = "✅ ID Member Valid";
+          hasil.style.color = "green";
+        } else {
+          hasil.innerHTML = "❌ ID Member Tidak Ditemukan";
+          hasil.style.color = "red";
+        }
+      })
+      .catch(() => {
+        loading.style.display = "none";
+        btn.disabled = false;
+        hasil.innerHTML = "⚠️ Terjadi kesalahan";
+        hasil.style.color = "orange";
+      });
+  }
+</script>
+
+</body>
+</html>
